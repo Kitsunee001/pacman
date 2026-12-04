@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les Portes du Sable</title>
+<style>
+  /* Inspiré de la fiche DESIGN « nintendo-2001 » : plaques biseautées, barre carbone, ambre, titres Arial Black détourés. */
+  :root {
+    --carbone: #21242e; --indigo: #3d4f97; --pervenche: #7a8aba; --ciel: #9fbee7;
+    --ambre: #ecab37; --signal: #f68d1f; --rouge: #e60012; --sable: #f3d9a4; --blanc: #fff;
+    --biseau: #8ba1d4 #151720 #151720 #8ba1d4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font: 700 14px/1.4 Arial, Helvetica, sans-serif; color: var(--blanc);
+    background: linear-gradient(#1d2350 0%, var(--indigo) 35%, #b0607a 70%, var(--signal) 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
+  }
+  #cadre { position: relative; width: min(98vw, calc((100vh - 70px) * 800 / 544)); }
+  #hud {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; margin-bottom: 6px;
+    background: var(--carbone); border: 3px solid; border-color: var(--biseau);
+    background-image: radial-gradient(#ffffff14 1px, transparent 1px); background-size: 4px 4px;
+  }
+  .plaque {
+    background: linear-gradient(var(--pervenche), var(--indigo)); border: 2px solid; border-color: var(--biseau);
+    padding: 2px 8px; font-size: 12px; letter-spacing: .5px; white-space: nowrap;
+  }
+  .plaque b { color: var(--ambre); font-size: 16px; margin-left: 4px; }
+  #sceau b { letter-spacing: 4px; }
+  #effets { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+  .puce { background: var(--signal); color: var(--carbone); padding: 2px 7px; border: 2px solid; border-color: #ffd08a #8a4a00 #8a4a00 #ffd08a; font-size: 11px; }
+  .puce.mal { background: var(--rouge); color: var(--blanc); border-color: #ff8a8a #6a0008 #6a0008 #ff8a8a; }
+  canvas { display: block; width: 100%; image-rendering: pixelated; border: 4px solid; border-color: var(--biseau); background: #e8c387; cursor: crosshair; }
+  .ecran {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: #151a3acc; padding: 12px; overflow: auto;
+  }
+  .ecran.ouvert { display: flex; }
+  .panneau {
+    background: var(--carbone); border: 4px solid; border-color: var(--biseau); padding: 18px 22px; max-width: 760px; width: 100%;
+    background-image: radial-gradient(#ffffff10 1px, transparent 1px); background-size: 4px 4px;
+  }
+  h1, h2 {
+    font-family: "Arial Black", Arial, sans-serif; font-weight: 900; margin: 0 0 8px; line-height: 1; color: var(--ambre);
+    -webkit-text-stroke: 1.5px var(--carbone); text-shadow: 3px 3px 0 var(--indigo), 0 0 18px #f68d1f66;
+  }
+  h1 { font-size: 44px; }
+  h2 { font-size: 28px; }
+  .accroche { color: var(--ciel); font-size: 15px; margin: 0 0 14px; }
+  label { display: block; color: var(--ambre); font-size: 11px; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 4px; }
+  input {
+    font: 700 16px Arial, sans-serif; padding: 8px 10px; width: 220px; color: var(--carbone); background: var(--sable);
+    border: 3px solid; border-color: #151720 #fff #fff #151720;
+  }
+  input:focus { outline: 3px solid var(--signal); }
+  button {
+    font: 900 15px "Arial Black", Arial, sans-serif; letter-spacing: .5px; padding: 9px 18px; cursor: pointer; color: var(--carbone);
+    background: linear-gradient(#ffc56b, var(--signal)); border: 3px solid; border-color: #ffe0a8 #8a4a00 #8a4a00 #ffe0a8;
+  }
+  button:active { border-color: #8a4a00 #ffe0a8 #ffe0a8 #8a4a00; }
+  button.secondaire { background: linear-gradient(var(--pervenche), var(--indigo)); color: var(--blanc); border-color: var(--biseau); }
+  .rangee { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin: 10px 0; }
+  ul.regles { margin: 12px 0 0; padding-left: 18px; color: #dfe6ff; font-weight: 400; font-size: 13px; }
+  ul.regles b { color: var(--ambre); }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; }
+  .stats .plaque { text-align: center; }
+  .stats .plaque b { display: block; margin: 0; font-size: 20px; }
+  .tableaux { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; background: #ffffff0d; }
+  caption { text-align: left; color: var(--ambre); padding: 4px 0; }
+  td { padding: 3px 5px; border-top: 1px solid #ffffff1a; }
+  td:last-child { text-align: right; color: var(--ambre); }
+  tr.moi td { background: #f68d1f44; }
+  #source { color: var(--ciel); font-weight: 400; font-size: 12px; }
+  @media (max-width: 640px) { .tableaux, .stats { grid-template-columns: 1fr 1fr; } h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+<div id="cadre">
+  <div id="hud">
+    <span class="plaque">SCORE<b id="hScore">0</b></span>
+    <span class="plaque">TEMPS<b id="hTemps">3:00</b></span>
+    <span class="plaque">VIES<b id="hVies">❤❤❤</b></span>
+    <span class="plaque">PORTES<b id="hPortes">0</b></span>
+    <span class="plaque">TIRS<b id="hTirs">0</b></span>
+    <span class="plaque" id="sceau" title="Séquence secrète : franchis les bons symboles dans l’ordre">SPHINX<b id="hSceau">? ? ?</b></span>
+    <span id="effets"></span>
+  </div>
+  <canvas id="jeu" width="800" height="544"></canvas>
+
+  <div class="ecran ouvert" id="menu">
+    <div class="panneau">
+      <h1>LES PORTES DU SABLE</h1>
+      <p class="accroche">Grain, l’esprit des dunes, croque les dattes du labyrinthe. Chaque porte peut tout changer… et le désert ne prévient pas toujours.</p>
+      <div class="rangee">
+        <div><label for="pseudo">Ton pseudo</label><input id="pseudo" maxlength="16" autocomplete="off" placeholder="Nomade"></div>
+        <button id="btnJouer">JOUER ▶</button>
+        <button id="btnClassement" class="secondaire">CLASSEMENTS</button>
+      </div>
+      <ul class="regles">
+        <li><b>Flèches / ZQSD</b> pour avancer, <b>Espace ou clic</b> pour tirer, <b>P</b> pause, <b>M</b> son.</li>
+        <li>Trouve <b>la sortie (l’oasis)</b> avant la fin des 3 minutes : plus il reste de temps, plus le bonus est gros.</li>
+        <li>Les <b>portes</b> cachent un effet : points, accessoire, téléportation, commandes ou points inversés… Il change à chaque passage et quand le vent tourne. Leur lueur ment parfois.</li>
+        <li>Les <b>murs fissurés</b> se cassent au tir : raccourci ! Mais certains sont faux, et tirer sur un mur solide coûte <b>2 s</b>.</li>
+        <li>Trouve la <b>séquence du Sphinx</b> (3 symboles de porte dans l’ordre) : +500 et les fausses fissures se révèlent.</li>
+        <li>Scorpions et momies te traquent ; un tir les fige 3 s.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="ecran" id="fin">
+    <div class="panneau">
+      <h2 id="finTitre">OASIS ATTEINTE !</h2>
+      <p class="accroche" id="finTexte"></p>
+      <div class="stats" id="finStats"></div>
+      <div class="rangee"><button id="btnRejouer">REJOUER ▶</button><button id="btnMenu" class="secondaire">MENU</button></div>
+      <div id="tableaux"></div>
+    </div>
+  </div>
+
+  <div class="ecran" id="classement">
+    <div class="panneau">
+      <h2>CLASSEMENTS</h2>
+      <div id="tableaux2"></div>
+      <div class="rangee"><button id="btnRetour" class="secondaire">RETOUR</button></div>
+    </div>
+  </div>
+</div>
+<script src="regles.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

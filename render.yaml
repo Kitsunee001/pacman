@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: pacman
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node serveur.js

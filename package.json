@@ -1,0 +1,10 @@
+{
+  "name": "pacman",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node serveur.js",
+    "test": "node test.js"
+  },
+  "engines": { "node": ">=18" }
+}
